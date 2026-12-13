@@ -4,7 +4,7 @@
  * Plugin Name:       Email Blocklist
  * Plugin URI:        https://wordpress.org/plugins/email-blocklist/
  * Description:       Keep your WordPress site clean by blocking unwanted signups and comments with a blocklist of spam and temporary email domains.
- * Version:           1.2.10
+ * Version:           1.2.11
  * Requires at least: 5.2
  * Requires PHP:      7.4
  * Author:            Michał Kowalik
@@ -109,7 +109,7 @@ class EmailBlocklist
 
     private function updateGlobalBlocklist(): bool
     {
-        $blocklistMetaResponse = wp_remote_get(self::EMBL_BLOCKLIST_META_RESOURCE_URL);
+        $blocklistMetaResponse = wp_remote_get(self::EMBL_BLOCKLIST_META_RESOURCE_URL, ['timeout' => 10, 'limit_response_size' => MB_IN_BYTES]);
 
         if (is_wp_error($blocklistMetaResponse)) {
             Helper::logError($blocklistMetaResponse->get_error_message());
@@ -121,7 +121,7 @@ class EmailBlocklist
         $globalBlocklistVersion = get_option('embl_global_blocklist_version', 0);
         $decodedBlocklistMetaBody = json_decode(wp_remote_retrieve_body($blocklistMetaResponse));
 
-        if (! isset($decodedBlocklistMetaBody->blocklist_version)) {
+        if (! isset($decodedBlocklistMetaBody->blocklist_version) || ! is_numeric($decodedBlocklistMetaBody->blocklist_version)) {
             Helper::logError(__('The global blocklist version cannot be read.', 'email-blocklist'));
 
             return false;
@@ -133,7 +133,7 @@ class EmailBlocklist
             return true;
         }
 
-        $blocklistResponse = wp_remote_get(self::EMBL_BLOCKLIST_RESOURCE_URL);
+        $blocklistResponse = wp_remote_get(self::EMBL_BLOCKLIST_RESOURCE_URL, ['timeout' => 15, 'limit_response_size' => 10 * MB_IN_BYTES]);
 
         if (is_wp_error($blocklistResponse)) {
             Helper::logError($blocklistResponse->get_error_message());
@@ -142,6 +142,10 @@ class EmailBlocklist
         }
 
         $decodedBlocklistBody = json_decode(wp_remote_retrieve_body($blocklistResponse));
+
+        if (is_array($decodedBlocklistBody)) {
+            $decodedBlocklistBody = array_values(array_filter($decodedBlocklistBody, 'is_string'));
+        }
 
         if (! is_array($decodedBlocklistBody) || empty($decodedBlocklistBody)) {
             Helper::logError(__('The global blocklist content cannot be read.', 'email-blocklist'));
@@ -229,7 +233,7 @@ class EmailBlocklist
 
     public function loadAdminStyle()
     {
-        wp_enqueue_style('embl-admin-style', plugin_dir_url(__FILE__) . 'assets/admin-style.css', false, '1.2.10');
+        wp_enqueue_style('embl-admin-style', plugin_dir_url(__FILE__) . 'assets/admin-style.css', false, '1.2.11');
     }
 
     /**
@@ -475,7 +479,7 @@ class EmailBlocklist
         if (intval($_GET['embl_scan_existing_users_remaining']) < 0) {
             $noticeContent = esc_html__('It looks like all users have already been scanned.', 'email-blocklist');
             $noticeContent .= ' ' . esc_html__('You can also reset the previous scan results by clicking', 'email-blocklist');
-            $noticeContent .= ' ' . '<a href="' . Helper::getResetScansDataUrl() . '">' . esc_html__('here', 'email-blocklist') . '</a>' . '.';
+            $noticeContent .= ' ' . '<a href="' . esc_url(Helper::getResetScansDataUrl()) . '">' . esc_html__('here', 'email-blocklist') . '</a>' . '.';
         } elseif (intval($_GET['embl_scan_existing_users_remaining']) > 0) {
             $noticeType = 'notice-warning';
             $noticeContent = sprintf(
@@ -557,6 +561,6 @@ class EmailBlocklist
             return;
         }
 
-        echo '<a href="' . Helper::getScanExistingUsersUrl() . '" class="button embl-scan-button"><span class="embl-scan-button__text">🔎 ' . esc_html__('Scan existing users', 'email-blocklist') . '</span><span class="embl-scan-button__desc">' . esc_html__('for potential spam accounts' , 'email-blocklist') . '</span></a>';
+        echo '<a href="' . esc_url(Helper::getScanExistingUsersUrl()) . '" class="button embl-scan-button"><span class="embl-scan-button__text">🔎 ' . esc_html__('Scan existing users', 'email-blocklist') . '</span><span class="embl-scan-button__desc">' . esc_html__('for potential spam accounts' , 'email-blocklist') . '</span></a>';
     }
 }
