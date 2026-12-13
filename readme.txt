@@ -60,6 +60,7 @@ Yes, Email Blocklist integrates seamlessly with WordPress core registration and 
 == Changelog ==
 = 1.2.11 =
 * Escape the scan and reset URLs in the admin
+* Validate the global blocklist data before saving it
 * Update the 'Tested up to' value
 * Update the global blocklist
 

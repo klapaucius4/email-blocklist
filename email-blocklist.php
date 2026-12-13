@@ -121,7 +121,7 @@ class EmailBlocklist
         $globalBlocklistVersion = get_option('embl_global_blocklist_version', 0);
         $decodedBlocklistMetaBody = json_decode(wp_remote_retrieve_body($blocklistMetaResponse));
 
-        if (! isset($decodedBlocklistMetaBody->blocklist_version)) {
+        if (! isset($decodedBlocklistMetaBody->blocklist_version) || ! is_numeric($decodedBlocklistMetaBody->blocklist_version)) {
             Helper::logError(__('The global blocklist version cannot be read.', 'email-blocklist'));
 
             return false;
@@ -142,6 +142,10 @@ class EmailBlocklist
         }
 
         $decodedBlocklistBody = json_decode(wp_remote_retrieve_body($blocklistResponse));
+
+        if (is_array($decodedBlocklistBody)) {
+            $decodedBlocklistBody = array_values(array_filter($decodedBlocklistBody, 'is_string'));
+        }
 
         if (! is_array($decodedBlocklistBody) || empty($decodedBlocklistBody)) {
             Helper::logError(__('The global blocklist content cannot be read.', 'email-blocklist'));
