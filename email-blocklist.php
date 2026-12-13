@@ -475,7 +475,7 @@ class EmailBlocklist
         if (intval($_GET['embl_scan_existing_users_remaining']) < 0) {
             $noticeContent = esc_html__('It looks like all users have already been scanned.', 'email-blocklist');
             $noticeContent .= ' ' . esc_html__('You can also reset the previous scan results by clicking', 'email-blocklist');
-            $noticeContent .= ' ' . '<a href="' . Helper::getResetScansDataUrl() . '">' . esc_html__('here', 'email-blocklist') . '</a>' . '.';
+            $noticeContent .= ' ' . '<a href="' . esc_url(Helper::getResetScansDataUrl()) . '">' . esc_html__('here', 'email-blocklist') . '</a>' . '.';
         } elseif (intval($_GET['embl_scan_existing_users_remaining']) > 0) {
             $noticeType = 'notice-warning';
             $noticeContent = sprintf(
@@ -557,6 +557,6 @@ class EmailBlocklist
             return;
         }
 
-        echo '<a href="' . Helper::getScanExistingUsersUrl() . '" class="button embl-scan-button"><span class="embl-scan-button__text">🔎 ' . esc_html__('Scan existing users', 'email-blocklist') . '</span><span class="embl-scan-button__desc">' . esc_html__('for potential spam accounts' , 'email-blocklist') . '</span></a>';
+        echo '<a href="' . esc_url(Helper::getScanExistingUsersUrl()) . '" class="button embl-scan-button"><span class="embl-scan-button__text">🔎 ' . esc_html__('Scan existing users', 'email-blocklist') . '</span><span class="embl-scan-button__desc">' . esc_html__('for potential spam accounts' , 'email-blocklist') . '</span></a>';
     }
 }
