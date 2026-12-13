@@ -109,7 +109,7 @@ class EmailBlocklist
 
     private function updateGlobalBlocklist(): bool
     {
-        $blocklistMetaResponse = wp_remote_get(self::EMBL_BLOCKLIST_META_RESOURCE_URL);
+        $blocklistMetaResponse = wp_remote_get(self::EMBL_BLOCKLIST_META_RESOURCE_URL, ['timeout' => 10, 'limit_response_size' => MB_IN_BYTES]);
 
         if (is_wp_error($blocklistMetaResponse)) {
             Helper::logError($blocklistMetaResponse->get_error_message());
@@ -133,7 +133,7 @@ class EmailBlocklist
             return true;
         }
 
-        $blocklistResponse = wp_remote_get(self::EMBL_BLOCKLIST_RESOURCE_URL);
+        $blocklistResponse = wp_remote_get(self::EMBL_BLOCKLIST_RESOURCE_URL, ['timeout' => 15, 'limit_response_size' => 10 * MB_IN_BYTES]);
 
         if (is_wp_error($blocklistResponse)) {
             Helper::logError($blocklistResponse->get_error_message());
